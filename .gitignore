@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+
+# Fetched corpus (reproducible from the pinned tag; see `sup-assistant fetch-corpus`)
+data/corpus/
+
+# Run output (summaries and baselines are committed on purpose)
+results/raw/
+.cache/
+
+# Unreviewed LLM drafts stay local until promoted
+datasets/drafts/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

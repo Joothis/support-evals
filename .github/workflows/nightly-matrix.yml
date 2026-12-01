@@ -1,0 +1,44 @@
+name: nightly-matrix
+
+# Model selection: the hosted candidates x both prompt versions, every night and on demand.
+# The local model (Ollama) row is produced on a developer machine with the same command and committed.
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      DEEPEVAL_TELEMETRY_OPT_OUT: "YES"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - uses: actions/cache@v4
+        with:
+          path: data/corpus
+          key: corpus-fastapi-0.115.0
+      - run: uv run sup-assistant fetch-corpus
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: evalcache-matrix-${{ github.run_id }}
+          restore-keys: evalcache-
+      - name: Run the matrix
+        run: >
+          uv run sup-evals compare
+          --models anthropic:claude-haiku-5-5@low anthropic:claude-sonnet-5-5@low
+          --prompts v1 v2 --out results/compare
+      - uses: actions/upload-artifact@v4
+        with:
+          name: comparison
+          path: results/compare/

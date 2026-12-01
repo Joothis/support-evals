@@ -1,0 +1,90 @@
+name: eval-gate
+
+# Every PR runs the golden set and is blocked if a metric regresses beyond gate.yaml.
+# Make "eval-gate / gate" a required status check in branch protection.
+# On main, the same run refreshes baselines/main.graded.json and the score history.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write        # baseline commit on main
+  pull-requests: write   # gate comment on PRs
+
+concurrency:
+  group: eval-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    # Forks have no secrets; their PRs are evaluated after a maintainer re-runs on a branch.
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      DEEPEVAL_TELEMETRY_OPT_OUT: "YES"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+
+      - name: Docs corpus (pinned tag)
+        uses: actions/cache@v4
+        with:
+          path: data/corpus
+          key: corpus-fastapi-0.115.0
+      - run: uv run sup-assistant fetch-corpus
+
+      - name: Response and judge cache
+        # Keyed by model + prompt hash + input, so unchanged prompts cost nothing on re-runs.
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: evalcache-${{ hashFiles('packages/assistant/src/sup_assistant/prompts/**', 'rubrics/**', 'eval.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            evalcache-${{ hashFiles('packages/assistant/src/sup_assistant/prompts/**', 'rubrics/**', 'eval.yaml') }}-
+            evalcache-
+
+      - name: Run and grade the golden set
+        run: uv run sup-evals suite --out results/ci
+
+      - name: Gate against the main baseline
+        if: github.event_name == 'pull_request'
+        id: gate
+        run: uv run sup-evals gate --base baselines/main.graded.json --pr results/ci.graded.json --comment gate.md
+
+      - name: Post the gate table on the PR
+        if: always() && github.event_name == 'pull_request' && hashFiles('gate.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr comment ${{ github.event.pull_request.number }} --body-file gate.md --edit-last || gh pr comment ${{ github.event.pull_request.number }} --body-file gate.md
+
+      - name: Error analysis
+        if: always() && hashFiles('results/ci.graded.json') != ''
+        run: uv run sup-evals errors results/ci.graded.json --out results/ci.errors.md
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: |
+            results/ci.*
+            gate.md
+          if-no-files-found: ignore
+
+      - name: Refresh baseline and history on main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p baselines
+          cp results/ci.graded.json baselines/main.graded.json
+          uv run sup-evals history results/ci.graded.json --label main
+          git config user.name "eval-gate[bot]"
+          git config user.email "eval-gate[bot]@users.noreply.github.com"
+          git add baselines/main.graded.json results/history
+          git diff --cached --quiet || git commit -m "Refresh eval baseline [skip ci]"
+          git push

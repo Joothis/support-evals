@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Type-check
+        run: uv run mypy
+      - name: Unit tests (no LLM, no network)
+        run: uv run pytest -q
+      - name: Golden set is valid and its manifest is current
+        run: |
+          uv run sup-evals dataset validate --version v1
+          uv run sup-evals dataset manifest --version v1 --check
+# Week 3 adds .github/workflows/eval-gate.yml (runs the suite on every PR and blocks regressions).

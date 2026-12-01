@@ -1,0 +1,38 @@
+{
+  "services": [
+    {"name": "api-gateway", "status": "operational", "note": "", "updated": "2026-11-20T09:00:00Z"},
+    {"name": "auth-service", "status": "degraded", "note": "Elevated token refresh latency (p95 2.4s). Mitigation in progress, see INC-1007.", "updated": "2026-11-21T14:10:00Z"},
+    {"name": "billing-api", "status": "operational", "note": "", "updated": "2026-11-19T08:30:00Z"},
+    {"name": "search-service", "status": "partial_outage", "note": "EU index rebuild failing; EU search results stale. Tracked in INC-1012.", "updated": "2026-11-21T16:45:00Z"},
+    {"name": "postgres-primary", "status": "operational", "note": "Failover test scheduled 2026-11-25 02:00 UTC.", "updated": "2026-11-18T12:00:00Z"},
+    {"name": "redis-cache", "status": "maintenance", "note": "Version upgrade until 2026-11-22 06:00 UTC; expect brief reconnects.", "updated": "2026-11-21T22:00:00Z"},
+    {"name": "ci-runner", "status": "operational", "note": "", "updated": "2026-11-20T10:15:00Z"},
+    {"name": "docs-site", "status": "major_outage", "note": "CDN origin returning 502. Tracked in INC-1015.", "updated": "2026-11-21T17:30:00Z"}
+  ],
+  "tickets": [
+    {"id": "INC-1001", "title": "Users logged out every 15 minutes", "status": "resolved", "priority": "P2", "component": "auth", "service": "auth-service", "team": "identity", "opened": "2026-11-02", "summary": "Refresh token TTL misconfigured after deploy; TTL restored to 30 days."},
+    {"id": "INC-1002", "title": "Invoice PDF shows wrong currency symbol", "status": "open", "priority": "P3", "component": "billing", "service": "billing-api", "team": "payments", "opened": "2026-11-04", "summary": "EUR invoices render with $ symbol for accounts migrated from legacy plan."},
+    {"id": "INC-1003", "title": "Search returns 500 for queries with emoji", "status": "in_progress", "priority": "P3", "component": "search", "service": "search-service", "team": "discovery", "opened": "2026-11-05", "summary": "Tokenizer raises on 4-byte UTF-8 characters."},
+    {"id": "INC-1004", "title": "Checkout API timing out under load", "status": "open", "priority": "P1", "component": "api", "service": "api-gateway", "team": "platform", "opened": "2026-11-20", "summary": "POST /v2/checkout p99 > 30s during peak; connection pool exhaustion suspected."},
+    {"id": "INC-1005", "title": "Dark mode toggle not saved", "status": "closed", "priority": "P4", "component": "frontend", "service": "api-gateway", "team": "web", "opened": "2026-10-28", "summary": "Preference stored in session storage instead of profile. Won't fix in v1 UI."},
+    {"id": "INC-1006", "title": "Nightly backup job failed twice", "status": "resolved", "priority": "P2", "component": "database", "service": "postgres-primary", "team": "data-infra", "opened": "2026-11-08", "summary": "Backup volume full; retention policy fixed and volume extended."},
+    {"id": "INC-1007", "title": "Slow token refresh for SSO users", "status": "in_progress", "priority": "P2", "component": "auth", "service": "auth-service", "team": "identity", "opened": "2026-11-21", "summary": "IdP metadata fetched on every refresh; caching fix being rolled out."},
+    {"id": "INC-1008", "title": "CI builds stuck in queue", "status": "resolved", "priority": "P3", "component": "infra", "service": "ci-runner", "team": "devex", "opened": "2026-11-10", "summary": "Autoscaler max nodes hit; raised from 20 to 40."},
+    {"id": "INC-1009", "title": "Password reset email never arrives", "status": "open", "priority": "P2", "component": "auth", "service": "auth-service", "team": "identity", "opened": "2026-11-18", "summary": "Emails to some corporate domains rejected by recipient SPF policy."},
+    {"id": "INC-1010", "title": "Duplicate charges on annual plan renewal", "status": "in_progress", "priority": "P1", "component": "billing", "service": "billing-api", "team": "payments", "opened": "2026-11-19", "summary": "Retry on gateway timeout not idempotent; 37 customers double charged. Refunds in progress."},
+    {"id": "INC-1011", "title": "API docs code samples outdated", "status": "open", "priority": "P4", "component": "docs", "service": "docs-site", "team": "devrel", "opened": "2026-11-12", "summary": "Python samples still use v1 client."},
+    {"id": "INC-1012", "title": "EU search index rebuild failing", "status": "open", "priority": "P2", "component": "search", "service": "search-service", "team": "discovery", "opened": "2026-11-21", "summary": "Rebuild job OOMs at 64Gi; EU results stale since 2026-11-21 06:00 UTC."},
+    {"id": "INC-1013", "title": "Rate limit headers missing on 429 responses", "status": "open", "priority": "P3", "component": "api", "service": "api-gateway", "team": "platform", "opened": "2026-11-14", "summary": "Retry-After not set by gateway plugin."},
+    {"id": "INC-1014", "title": "Session cookie missing SameSite attribute", "status": "resolved", "priority": "P2", "component": "auth", "service": "auth-service", "team": "identity", "opened": "2026-11-06", "summary": "SameSite=Lax added in auth-service 4.2.1."},
+    {"id": "INC-1015", "title": "Docs site returning 502", "status": "in_progress", "priority": "P2", "component": "docs", "service": "docs-site", "team": "devrel", "opened": "2026-11-21", "summary": "CDN origin misrouted after DNS change."},
+    {"id": "INC-1016", "title": "Redis reconnect storms after failover", "status": "closed", "priority": "P3", "component": "infra", "service": "redis-cache", "team": "platform", "opened": "2026-10-30", "summary": "Client backoff added; duplicate of INC-0988."},
+    {"id": "INC-1017", "title": "CSV export truncates at 10k rows", "status": "open", "priority": "P3", "component": "api", "service": "api-gateway", "team": "platform", "opened": "2026-11-15", "summary": "Export endpoint ignores pagination cursor after first page."},
+    {"id": "INC-1018", "title": "Login page layout broken on Safari 17", "status": "in_progress", "priority": "P3", "component": "frontend", "service": "api-gateway", "team": "web", "opened": "2026-11-17", "summary": "CSS grid gap fallback missing."},
+    {"id": "INC-1019", "title": "Slow queries on orders table", "status": "open", "priority": "P2", "component": "database", "service": "postgres-primary", "team": "data-infra", "opened": "2026-11-16", "summary": "Missing index on orders(customer_id, created_at) after migration 0142."},
+    {"id": "INC-1020", "title": "Webhook signatures fail verification", "status": "resolved", "priority": "P2", "component": "api", "service": "api-gateway", "team": "platform", "opened": "2026-11-09", "summary": "Body re-serialized before signing; now signs raw bytes."},
+    {"id": "INC-1021", "title": "Tax not applied for Canadian provinces", "status": "open", "priority": "P2", "component": "billing", "service": "billing-api", "team": "payments", "opened": "2026-11-20", "summary": "Province code missing from address normalization."},
+    {"id": "INC-1022", "title": "MFA enrollment QR code not rendering", "status": "open", "priority": "P3", "component": "auth", "service": "auth-service", "team": "identity", "opened": "2026-11-21", "summary": "CSP blocks data: URIs on the enrollment page."},
+    {"id": "INC-1023", "title": "Search autocomplete slow", "status": "resolved", "priority": "P4", "component": "search", "service": "search-service", "team": "discovery", "opened": "2026-11-01", "summary": "Prefix cache warmed on deploy."},
+    {"id": "INC-1024", "title": "Disk usage alert on CI cache volume", "status": "open", "priority": "P4", "component": "infra", "service": "ci-runner", "team": "devex", "opened": "2026-11-19", "summary": "Cache eviction cron disabled during migration."}
+  ]
+}

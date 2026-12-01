@@ -1,0 +1,40 @@
+{
+  "version": "v1",
+  "dataset_hash": "b1b11338305d528c",
+  "n_cases": 96,
+  "files": {
+    "extract.jsonl": "7541592b33e12b1c5d12b3b190c3e6d7d4408299bf26307d2e7f03d877e3dee5",
+    "rag.jsonl": "5e26507521f20a1ab05cb194c39680972eb1296d28e6d070772306ec006db8ec",
+    "tools.jsonl": "8a5cdbc638ec72b41be50eeb044852b9972c99f23fb8e64cb8845e2047c3ace9"
+  },
+  "by_task_slice": {
+    "rag": {
+      "adversarial": 6,
+      "edge": 6,
+      "normal": 16,
+      "should_refuse": 4
+    },
+    "tools": {
+      "adversarial": 6,
+      "edge": 6,
+      "normal": 16,
+      "should_refuse": 4
+    },
+    "extract": {
+      "adversarial": 6,
+      "edge": 6,
+      "normal": 16,
+      "should_refuse": 4
+    }
+  },
+  "by_source": {
+    "handwritten": 96
+  },
+  "changelog": [
+    {
+      "dataset_hash": "b1b11338305d528c",
+      "n_cases": 96,
+      "note": "96 handwritten seed cases (32 per task); LLM-drafted cases to follow after review"
+    }
+  ]
+}

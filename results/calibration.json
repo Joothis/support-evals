@@ -1,0 +1,63 @@
+{
+  "agreement": {},
+  "bias": {
+    "bias-v1": {
+      "verbosity": {
+        "n": 12,
+        "mean_delta": -0.6666666666666666,
+        "ci": [
+          -1.0833333333333333,
+          -0.25
+        ],
+        "share_up": 0.0,
+        "share_down": 0.5
+      },
+      "position": {
+        "n": 12,
+        "flip_rate": 0.4166666666666667,
+        "first_slot_win_rate": 0.5,
+        "debiased_verdicts": {
+          "tie": 7,
+          "y": 4,
+          "x": 1
+        }
+      },
+      "self_consistency": {
+        "n": 12,
+        "samples": 3,
+        "mean_spread": 0,
+        "share_inconsistent": 0.0,
+        "share_pass_fail_flips": 0.0
+      }
+    },
+    "bias-v2": {
+      "verbosity": {
+        "n": 12,
+        "mean_delta": -0.16666666666666666,
+        "ci": [
+          -0.5,
+          0.16666666666666666
+        ],
+        "share_up": 0.08333333333333333,
+        "share_down": 0.25
+      },
+      "position": {
+        "n": 12,
+        "flip_rate": 0.4166666666666667,
+        "first_slot_win_rate": 0.5833333333333334,
+        "debiased_verdicts": {
+          "y": 6,
+          "tie": 5,
+          "x": 1
+        }
+      },
+      "self_consistency": {
+        "n": 12,
+        "samples": 3,
+        "mean_spread": 0,
+        "share_inconsistent": 0.0,
+        "share_pass_fail_flips": 0.0
+      }
+    }
+  }
+}
